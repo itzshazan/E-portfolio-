@@ -1,6 +1,13 @@
 {
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "node build.mjs",
+  "outputDirectory": "public",
+  "redirects": [
+    { "source": "/research", "destination": "/ai-work", "permanent": false }
+  ],
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/$1" },
-    { "source": "/resume", "destination": "/resume.pdf" }
+    { "source": "/favicon.ico", "destination": "/favicon.webp" },
+    { "source": "/og", "destination": "/shazan/logo.webp" }
   ]
 }
