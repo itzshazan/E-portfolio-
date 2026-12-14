@@ -4,12 +4,12 @@ export const linkedin = 'https://www.linkedin.com/in/shazan-khan-0017b3380';
 
 export const zobiqueWork = [
   {
-    name: 'Zobique Labs',
-    key: 'zobique',
-    heading: ['Zobique', 'Labs'],
-    role: 'Website redesign',
-    url: 'https://www.zobiquelabs.com/',
-    contribution: 'I redesigned the entire agency website, linking each service to relevant case studies and giving visitors a clear way to start a project.'
+    name: 'Voicenity',
+    key: 'voicenity',
+    heading: ['Voicenity'],
+    role: 'UI design and frontend development',
+    url: 'https://voicenity.zobique.com/',
+    contribution: 'I design the interface and build the entire frontend for Voicenity. Sales teams use it to set up AI voice agents and see which leads to call back.'
   },
   {
     name: 'DoctorRating',
@@ -50,6 +50,14 @@ export const zobiqueWork = [
     role: 'E-commerce UI',
     url: 'https://silverbutton.in/',
     contribution: 'I worked on the storefront UI, from browsing handloom and linen collections to viewing fabric details up close on product pages.'
+  },
+  {
+    name: 'Zobique Labs',
+    key: 'zobique',
+    heading: ['Zobique', 'Labs'],
+    role: 'Website redesign',
+    url: 'https://www.zobiquelabs.com/',
+    contribution: 'I redesigned the entire agency website, linking each service to relevant case studies and giving visitors a clear way to start a project.'
   }
 ];
 

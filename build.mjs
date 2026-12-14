@@ -13,36 +13,63 @@ const previewLink = p => p.screenshots ? '/projects#' + p.image + '-screens' : '
 const screenLink = screen => `<a href="/shazan/${screen.image}.webp" aria-label="Open ${screen.label.toLowerCase()} at full size">${picture(screen.image, '')}<span>${screen.label}</span></a>`;
 const phonePreview = p => `<span class="phone-preview">${p.screenshots.slice(0,2).map(screen => picture(screen.image, '')).join('')}</span>`;
 const menu = `<header id="site-header"><button type="button" id="menu-toggle" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu"><span class="menu-lines"><i></i><i></i><i></i></span><span class="t-label" id="section-label"></span></button><a class="signature" href="/" aria-label="Shazan Khan home"><b>SK</b><span>Shazan Khan</span></a><a class="hello pill" href="mailto:${email}">Say hello</a></header>
-<nav id="site-menu" data-lenis-prevent aria-label="Main navigation" hidden><div class="menu-inner"><div class="menu-major">${[['Intro','/'],['About','/#about'],['Projects','/#projects'],['Experience','/#experience'],['Contact','/#contact']].map(item => `<span>${link(item)}</span>`).join('')}</div><div class="menu-minor">${links}${link(['Résumé ↗','/shazan/resume.pdf'])}</div></div></nav>`;
+<nav id="site-menu" data-lenis-prevent aria-label="Main navigation" hidden><div class="menu-inner"><div class="menu-major">${[['Intro','/'],['About','/#about'],['Projects','/#projects'],['Experience','/#experience'],['Toolkit','/#toolkit'],['Contact','/#contact']].map(item => `<span>${link(item)}</span>`).join('')}</div><div class="menu-minor">${links}${link(['Résumé ↗','/shazan/resume.pdf'])}</div></div></nav>`;
 const footer = fragment('footer')
   .replace('{{links}}', links)
   .replace('{{linkedin}}', linkedin)
   .replace('{{github}}', github)
   .replace('{{email}}', email);
-const toolkit = `<div class="toolkit" id="toolkit">
-  <h2 class="t-label">The toolkit</h2>
-  <div>${Object.entries(skills).map(([group,items]) => `
-    <section>
-      <h3 class="t-label">${group}</h3>
-      <ul>${items.map(x => `<li>${x}</li>`).join('')}</ul>
-    </section>`).join('')}
-  </div>
-</div>`;
-const contact = `<section id="contact" data-nav="dark" data-label="Contact" class="contact">
-  ${fragment('contact-heading')}
-  <div class="contact-body">
-    <p class="t-lede">Have a web app or AI workflow in mind? Tell me what you’re building.</p>
-    <div class="actions">
-      ${pill('Email me','mailto:'+email,true)}
-      <a class="pill pill-outline" href="${linkedin}">LinkedIn
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 12l8-8M5 4h7v7"/></svg>
-      </a>
+// Use the project tool lists where possible. Some skills relate to the
+// design, deployment or data layer rather than the public stack summary.
+const relatedWork = {
+  React:'voicenity', Figma:'voicenity', Python:'ventureai', SQLAlchemy:'feedsense',
+  PostgreSQL:'tutor_quest', SQLite:'ayurbalance', Java:'expense-tracker',
+  'Azure VM':'ventureai', Git:'ventureai', 'GitHub Actions':'ventureai',
+  Vercel:'feedsense', Nginx:'ventureai'
+};
+const letters = 'QWERTYUIOPASDFGHJKLZXCVBNM';
+const shortNames = {
+  TypeScript:'TS', JavaScript:'JS', 'Tailwind CSS':'Tailwind', PostgreSQL:'Postgres',
+  SQLAlchemy:'SQLAlch.', 'GitHub Actions':'Actions', 'BERT–GRU':'BERT–GRU'
+};
+const skillKeys = Object.entries(skills).flatMap(([group,items], color) =>
+  items.map(skill => ({ skill, group, color })));
+const keycap = ({skill,group,color}, i) => {
+  const id = relatedWork[skill] || projects.find(p => p.tools.includes(skill)).image;
+  const project = projects.find(p => p.image === id);
+  const name = project?.name || zobiqueWork.find(work => work.key === id).name;
+  const href = project ? '/projects#' + id : '#' + id;
+  return `<button type="button" class="key key-${color}" data-skill="${skill}" data-group="${group}"
+    data-link="${href}" data-related="${name}" aria-pressed="${i === 0}" aria-label="${skill}, key ${letters[i]}" aria-keyshortcuts="${letters[i]}">
+    <span><b>${letters[i]}</b><small>${shortNames[skill] || skill}</small></span></button>`;
+};
+const toolkit = `<section class="toolkit" id="toolkit" data-nav="light" data-label="Toolkit" aria-labelledby="tool-heading">
+  <div class="tool-wrap">
+    <div class="tool-heading">
+      <div><h2 class="t-display" id="tool-heading">My <em>toolkit</em></h2>
+        <p>Press a key to explore related work.</p>
+      </div>
+      <ul>${Object.keys(skills).map((group,i) => `<li class="key-${i}">${group}</li>`).join('')}</ul>
     </div>
-    <a class="contact-email" href="mailto:${email}">${email}</a>
-    <div class="contact-location t-label">Faridabad, India · IST (UTC+5:30)</div>
+    <div class="keyboard">
+      <div class="key-console">
+        <div class="key-brand" aria-hidden="true">SK<span>–26</span><i></i><i></i><i></i></div>
+        <div class="key-display" aria-live="polite" aria-atomic="true">
+          <strong>React</strong><small>Frontend</small><a href="#voicenity">Voicenity ↗</a>
+        </div>
+      </div>
+      <div class="key-tray" role="group" aria-label="Interactive toolkit">
+        ${skillKeys.slice(0,10).map(keycap).join('')}
+        ${skillKeys.slice(10,19).map((item,i) => keycap(item,i+10)).join('')}
+        <button type="button" class="key key-arrow" data-skip="-1" aria-label="Previous skill"><span>←</span></button>
+        ${skillKeys.slice(19).map((item,i) => keycap(item,i+19)).join('')}
+        <button type="button" class="key key-arrow" data-skip="1" aria-label="Next skill"><span>→</span></button>
+      </div>
+    </div>
   </div>
-  ${toolkit}
 </section>`;
+const contact = fragment('contact-heading').replaceAll('{{email}}', email).replace('{{linkedin}}', linkedin);
+
 function projectCard(p) {
   const gallery = p.screenshots ? `<details class="screen-gallery" id="${p.image}-screens"><summary>Browse all ${p.screenshots.length} app screens</summary><ul>${p.screenshots.map(screen => `<li>${screenLink(screen)}</li>`).join('')}</ul></details>` : '';
   const preview = p.screenshots
@@ -58,21 +85,22 @@ function wheel() {
 }
 
 const number = n => String(n).padStart(2, '0');
-const workPreview = (work, mobile = false) => {
-  const version = mobile ? 'mobile' : 'desktop';
-  const dims = mobile ? 'width="644" height="1353"' : 'width="1904" height="1232"';
-  return `<img class="preview-${version}" src="/experience/${work.key}${mobile ? '-mobile' : ''}.webp" ${dims} alt="${work.name} on ${version}" loading="lazy" decoding="async">`;
-};
+function workPreview(work, device = 'desktop') {
+  const key = work.key || work.image;
+  const suffix = device === 'desktop' ? '-desktop-scroll' : '-scroll';
+  return `<span class="site-preview preview-${device} screen-${key}" role="img" aria-label="${work.name} on ${device}"
+    style="--screen:url('/experience/${key}${suffix}.webp')"></span>`;
+}
 
 function workPanel(work, i) {
   const { key, heading, role, url, contribution, name } = work;
   const tone = ['paper', 'dark', 'peach'][i % 3];
   const visual = key === 'vastav'
     ? fragment('lead-cost')
-    : `<div class="work-screens">${workPreview(work)}${workPreview(work, true)}</div>`;
+    : `<div class="work-screens">${workPreview(work)}${workPreview(work, 'mobile')}</div>`;
   const action = key === 'vastav' ? 'Read case study' : 'Visit website';
   return `<article class="story work-panel story-${tone} work-${key} ${i % 2 ? 'work-reverse' : ''}"
-      aria-label="${name}" data-nav="${tone === 'dark' ? 'dark' : 'light'}" data-label="Experience">
+      aria-label="${name}" data-slide="${key}" data-nav="${tone === 'dark' ? 'dark' : 'light'}" data-label="Experience">
     <div class="work-text">
       <p class="t-label work-label"><span>${number(i + 1)} / ${number(zobiqueWork.length)}</span> ${role}</p>
       <h2 class="t-display" aria-label="${name}">${heading.slice(0,-1).map(line => line+'<br>').join('')}<em>${heading.at(-1)}</em></h2>
@@ -88,15 +116,15 @@ const chapters = ['Experience', ...zobiqueWork.map(work => work.name), 'VentureA
 const experience = `<section id="experience" class="story-stacked" aria-label="Experience and education">
   <div class="story-sticky">
     <div class="story-track">
-      <article class="story story-dark story-cover" data-nav="dark" data-label="Experience">
+      <article class="story story-dark story-cover" data-slide="experience" data-nav="dark" data-label="Experience">
         <div class="role-intro">
           <p class="t-label">Zobique Pvt. Ltd.</p>
           <h2 class="t-display">AI software<br>engineer<br><em>intern</em></h2>
-          <p class="story-copy">At Zobique, I worked on six projects spanning web design, full-stack development and AI research.</p>
+          <p class="story-copy">I’ve worked on ${zobiqueWork.length} projects at Zobique, from designing and building Voicenity’s frontend to researching AI tools.</p>
           <button type="button" class="pill pill-solid" data-story-to="1">Explore the projects →</button>
         </div>
         <div class="work-art cover-fan" aria-hidden="true">
-          ${['doctorrating', 'zobique', 'silver'].map(key => workPreview(zobiqueWork.find(work => work.key === key), true)).join('')}
+          ${['doctorrating', 'zobique', 'voicenity', 'silver'].map(key => workPreview(zobiqueWork.find(work => work.key === key), 'mobile')).join('')}
         </div>
       </article>
       ${zobiqueWork.map(workPanel).join('')}
@@ -114,33 +142,56 @@ const experience = `<section id="experience" class="story-stacked" aria-label="E
           </div>
         </div>
         <div class="work-art venture-art">
-          ${picture(venture.image, 'VentureAI investor matching homepage')}
+          ${workPreview(venture)}
           <p class="venture-result">
             <svg aria-hidden="true" viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l14 14 10-10 17 20m-14 0h14V16"/></svg>
             <strong>80%+</strong> less manual review time
           </p>
         </div>
       </article>
-      <article class="story story-school" data-nav="light" data-label="Education">
+      <article class="story story-school" data-slide="education" data-nav="light" data-label="Education">
         <div>
           <p class="t-label">Manav Rachna University · Faridabad · 2024–2028</p>
-          <h2 class="t-display">Computer<br>science &amp;<br>engineering</h2>
+          <h2 class="t-display">Computer<br><span class="degree-accent">science &amp;</span><br>engineering</h2>
           <p class="story-copy">I’m pursuing a B.Tech with a specialization in artificial intelligence and machine learning.</p>
           <div class="actions">
             <button type="button" class="pill pill-ink" data-story-to="${chapters.indexOf('CGPA')}">View my CGPA →</button>
             ${pill('Download résumé ↗','/shazan/resume.pdf')}
           </div>
         </div>
+        <button class="work-art school-computer" type="button" aria-label="Show heart eyes on the computer" aria-pressed="false">
+          <img src="/shazan/grad-computer.webp" alt="" width="1254" height="1254" loading="lazy" decoding="async" draggable="false">
+          <span class="school-glint" aria-hidden="true"></span>
+          <span class="school-face" aria-hidden="true">
+            <span class="school-expression">
+              <span class="school-eye"></span>
+              <span class="school-eye"></span>
+              <span class="school-smile"></span>
+            </span>
+          </span>
+        </button>
       </article>
       ${fragment('cgpa')}
     </div>
     <nav class="story-nav" aria-label="Experience slides" data-tone="dark">
       <button type="button" data-story-step="-1" aria-label="Previous slide">←</button>
+      <button type="button" class="open-index" aria-haspopup="dialog" aria-controls="story-index">
+        <svg width="15" height="15" aria-hidden="true" viewBox="0 0 16 16" fill="currentColor"><rect width="7" height="7" rx="1.5"/><rect x="9" width="7" height="7" rx="1.5"/><rect y="9" width="7" height="7" rx="1.5"/><rect x="9" y="9" width="7" height="7" rx="1.5"/></svg>
+        Project index <span>01 / ${number(chapters.length)}</span>
+      </button>
       ${chapters.map((name,i) => `<button type="button" data-story-to="${i}" aria-label="${name}" title="${name}" aria-current="${i===0}"></button>`).join('')}
       <button type="button" data-story-step="1" aria-label="Next slide">→</button>
     </nav>
   </div>
+  <dialog id="story-index" aria-labelledby="index-title" data-lenis-prevent>
+    <div class="index-heading"><h2 id="index-title">Project index</h2>
+      <button type="button" aria-label="Close index">×</button>
+    </div>
+    ${chapters.map((name,i) => `<button type="button" data-story-to="${i}"><small>${number(i+1)}</small>${name}</button>`).join('')}
+    <a href="#toolkit">Skip to toolkit ↓</a>
+  </dialog>
 </section>`;
+
 function hero() {
   const tiles = [
     { image: '/hero/ventureai-tile.webp', shape: 'landscape' },
@@ -181,9 +232,9 @@ function hero() {
   const name = '<span class="inline-block">Shazan</span> <span class="inline-block">Khan</span>';
   return fragment('hero').replaceAll('{{name}}', name).replace('{{tiles}}', items.join('\n      '));
 }
-const home = hero() + fragment('intro') + wheel() + experience + contact;
+const home = hero() + fragment('intro') + wheel() + experience + toolkit + contact;
 const intro = (label,title,description) => `<header class="page-intro"><div class="t-label crumb">${link(['Home','/'])} / ${label}</div><h1 class="t-display">${title}</h1><p class="t-lede">${description}</p></header>`;
-const about = intro('About','About Shazan Khan','Full-stack developer, AI engineer, and computer science student at Manav Rachna University.') + `<div class="inner-body"><section class="bio-grid"><img class="identity-card" src="/shazan/portrait.webp" alt="Portrait of Shazan Khan"><div><h2 class="section-title">Biography</h2><p>I like working on both sides of a product. I’ll take a design from Figma into React or Next.js, then build the API, data model, and AI workflow that make it useful.</p><p>Outside of work, I experiment with AI tools and build side projects. VentureAI, FeedSense, and my student performance predictor each explore a different way to turn data into something people can use.</p>${pill('See the projects','/projects')}</div></section><section class="ruled"><h2 class="section-title">Experience</h2><h3>AI Software Engineer Intern</h3><p class="t-label">Zobique Pvt. Ltd. · Aug 2026 – Present</p><p>I work on intelligent web applications and LLM-powered backend workflows in a production environment.</p>${['doctorrating','zobique','vastav'].map(key => zobiqueWork.find(work => work.key === key)).map(work => `<h3>${work.name}</h3><p class="t-label">${work.role}</p><p>${work.contribution}</p>`).join('')}</section><section class="ruled"><h2 class="section-title">Skills</h2>${Object.entries(skills).map(([group,items]) => `<p class="t-label">${group}</p>${chips(items)}`).join('')}</section><section class="ruled"><h2 class="section-title">Education</h2><h3>B.Tech in Computer Science and Engineering</h3><p class="t-label">Manav Rachna University · Faridabad · 2024–2028</p><p>My focus is AI, machine learning systems, and full-stack development. I studied science in senior secondary school before pursuing engineering.</p></section><section class="ruled"><h2 class="section-title">Get in touch</h2><div class="actions">${pill('Email me','mailto:'+email,true)}${pill('GitHub ↗',github)}${pill('LinkedIn ↗',linkedin)}${pill('Download résumé ↗','/shazan/resume.pdf')}</div></section></div>`;
+const about = intro('About','About Shazan Khan','Full-stack developer, AI engineer, and computer science student at Manav Rachna University.') + `<div class="inner-body"><section class="bio-grid"><img class="identity-card" src="/shazan/portrait.webp" alt="Portrait of Shazan Khan"><div><h2 class="section-title">Biography</h2><p>I like working on both sides of a product. I’ll take a design from Figma into React or Next.js, then build the API, data model, and AI workflow that make it useful.</p><p>Outside of work, I experiment with AI tools and build side projects. VentureAI, FeedSense, and my student performance predictor each explore a different way to turn data into something people can use.</p>${pill('See the projects','/projects')}</div></section><section class="ruled"><h2 class="section-title">Experience</h2><h3>AI Software Engineer Intern</h3><p class="t-label">Zobique Pvt. Ltd. · Aug 2026 – Present</p><p>I work on intelligent web applications and LLM-powered backend workflows in a production environment.</p>${['doctorrating','zobique','vastav','voicenity'].map(key => zobiqueWork.find(work => work.key === key)).map(work => `<h3>${work.name}</h3><p class="t-label">${work.role}</p><p>${work.contribution}</p>`).join('')}</section><section class="ruled"><h2 class="section-title">Skills</h2>${Object.entries(skills).map(([group,items]) => `<p class="t-label">${group}</p>${chips(items)}`).join('')}</section><section class="ruled"><h2 class="section-title">Education</h2><h3>B.Tech in Computer Science and Engineering</h3><p class="t-label">Manav Rachna University · Faridabad · 2024–2028</p><p>My focus is AI, machine learning systems, and full-stack development. I studied science in senior secondary school before pursuing engineering.</p></section><section class="ruled"><h2 class="section-title">Get in touch</h2><div class="actions">${pill('Email me','mailto:'+email,true)}${pill('GitHub ↗',github)}${pill('LinkedIn ↗',linkedin)}${pill('Download résumé ↗','/shazan/resume.pdf')}</div></section></div>`;
 const projectPage = intro('Projects','Projects','Web and Android projects I’ve built for AI, education, wellness, and everyday tasks.') + `<div class="project-list">${projects.map(projectCard).join('')}</div>`;
 const ai = intro('AI work','Applied AI','Projects that use AI to match investors, interpret feedback, predict academic performance, and screen tomato leaves for signs of blight.') + `<div class="project-list">${projects.filter(project => project.ai).map(projectCard).join('')}</div>`;
 const questions = intro('FAQ','Frequently asked questions','A little more about my work, education, and how to reach me.') + `<div class="inner-body faq-list">${faq.map(([q,a])=>`<details><summary>${q}</summary><p>${a.replace(email,link([email,'mailto:'+email]))}</p></details>`).join('')}<div class="actions">${pill('Get in touch','mailto:'+email,true)}${pill('Download résumé ↗','/shazan/resume.pdf')}</div></div>`;
